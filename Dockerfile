@@ -3,10 +3,19 @@ FROM maven:3.9-eclipse-temurin-17 AS builder
 
 WORKDIR /app
 
+# Copy Maven configuration first
 COPY pom.xml .
+
+# Cache Maven dependencies between builds
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn dependency:go-offline
+
+# Copy application source code
 COPY src ./src
 
-RUN mvn clean package -DskipTests
+# Build the application using cached dependencies
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn package -DskipTests
 
 # Stage 2: Runtime image
 FROM eclipse-temurin:17-jre
