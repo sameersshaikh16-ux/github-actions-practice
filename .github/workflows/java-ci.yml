@@ -1,4 +1,5 @@
 
+
 name: Java CI and Docker CD Pipeline
 
 on:
@@ -11,6 +12,10 @@ on:
       - main
 
   workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
 
 jobs:
   build:
@@ -34,6 +39,18 @@ jobs:
       - name: Package Application
         run: mvn package
 
+      - name: Configure AWS Credentials using OIDC
+        if: github.event_name != 'pull_request'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::097022858945:role/GitHubActionsECRPushRole
+          aws-region: ap-southeast-2
+
+      - name: Login to Amazon ECR
+        if: github.event_name != 'pull_request'
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
       - name: Set up Docker Buildx
         if: github.event_name != 'pull_request'
         uses: docker/setup-buildx-action@v3
@@ -45,12 +62,14 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and Push Docker Image
+      - name: Build and Push Docker Images
         if: github.event_name != 'pull_request'
         uses: docker/build-push-action@v6
         with:
           context: .
           push: true
           tags: |
-            sameershaikh0786/github-actions-practice:1.0
-            sameershaikh0786/github-actions-practice:latest
+            sameersshaikh0786/github-actions-practice:1.0
+            sameersshaikh0786/github-actions-practice:latest
+            097022858945.dkr.ecr.ap-southeast-2.amazonaws.com/github-actions-practice:1.0
+            097022858945.dkr.ecr.ap-southeast-2.amazonaws.com/github-actions-practice:latest
