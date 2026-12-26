@@ -1,4 +1,5 @@
-name: Java CI Pipeline
+
+name: Java CI and Docker CD Pipeline
 
 on:
   push:
@@ -13,8 +14,7 @@ on:
 
 jobs:
   build:
-    name: Build and Test Java Application
-
+    name: Build, Test and Push Docker Image
     runs-on: ubuntu-latest
 
     steps:
@@ -33,3 +33,24 @@ jobs:
 
       - name: Package Application
         run: mvn package
+
+      - name: Set up Docker Buildx
+        if: github.event_name != 'pull_request'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to Docker Hub
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and Push Docker Image
+        if: github.event_name != 'pull_request'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            sameershaikh0786/github-actions-practice:1.0
+            sameershaikh0786/github-actions-practice:latest
