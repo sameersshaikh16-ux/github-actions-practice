@@ -69,7 +69,7 @@ jobs:
           context: .
           push: true
           tags: |
-            sameersshaikh0786/github-actions-practice:1.0
-            sameersshaikh0786/github-actions-practice:latest
+            sameershaikh0786/github-actions-practice:1.0
+            sameershaikh0786/github-actions-practice:latest
             097022858945.dkr.ecr.ap-southeast-2.amazonaws.com/github-actions-practice:1.0
             097022858945.dkr.ecr.ap-southeast-2.amazonaws.com/github-actions-practice:latest

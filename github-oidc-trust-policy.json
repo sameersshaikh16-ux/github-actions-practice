@@ -12,7 +12,7 @@
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
         },
         "StringLike": {
-          "token.actions.githubusercontent.com:sub": "repo:sameersshaikh16-ux/github-actions-practice:ref:refs/heads/main"
+          "token.actions.githubusercontent.com:sub": "repo:sameersshaikh16-ux@261582507/github-actions-practice@1506753057:ref:refs/heads/main"
         }
       }
     }
